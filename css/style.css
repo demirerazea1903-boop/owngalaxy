@@ -1,0 +1,702 @@
+/* ============================
+   Tasarım değişkenleri
+   ============================ */
+:root {
+  --bg-deep: #03040c;
+  --bg-navy: #070b1f;
+  --bg-purple: #14092b;
+
+  --text: #e8ebff;
+  --text-muted: #9aa3c7;
+  --accent: #8fa8ff;
+  --accent-soft: rgba(143, 168, 255, 0.15);
+  --border: rgba(143, 168, 255, 0.18);
+
+  --topbar-height: 64px;
+
+  /* Tüm animasyonlarda aynı zamanlama */
+  --t-fast: 0.2s;
+  --t-base: 0.4s;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ============================
+   Temel sıfırlama
+   ============================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 20% 10%, var(--bg-purple) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 90%, var(--bg-navy) 0%, transparent 60%),
+    var(--bg-deep);
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ============================
+   Yıldız alanı
+   ============================ */
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* ============================
+   Üst çubuk
+   ============================ */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-height);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  background: linear-gradient(to bottom, rgba(3, 4, 12, 0.85), rgba(3, 4, 12, 0));
+}
+
+.brand {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.nav__item {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: color var(--t-fast) var(--ease),
+              background var(--t-fast) var(--ease);
+}
+
+.nav__item:hover {
+  color: var(--text);
+}
+
+.nav__item.is-active {
+  color: var(--text);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.nav__item:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ============================
+   Ana yerleşim ve görünümler
+   ============================ */
+.app {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding-top: var(--topbar-height);
+}
+
+.view {
+  position: absolute;
+  inset: var(--topbar-height) 0 0 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-base) var(--ease),
+              visibility var(--t-base) var(--ease);
+}
+
+.view.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.view__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================
+   Mobil
+   ============================ */
+@media (max-width: 600px) {
+  .brand {
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+  }
+
+  .nav__item {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* ============================
+   Hareket azaltma tercihi
+   ============================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   AŞAMA 2: Samanyolu görünümü
+   ============================================================ */
+:root {
+  --select-scale: 1.05;   /* seçilen nesnenin büyüme oranı (%5) */
+  --galaxy-spin: 300s;    /* galaksinin bir tur atma süresi */
+}
+
+/* Galaksi kutusu: ekrana sığan bir kare */
+.galaxy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(94vw, calc(100vh - var(--topbar-height) - 16px));
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+}
+
+.galaxy__rotor {
+  position: absolute;
+  inset: 0;
+  animation: galaxy-spin var(--galaxy-spin) linear infinite;
+}
+
+@keyframes galaxy-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes galaxy-unspin {
+  to { transform: rotate(-360deg); }
+}
+
+.galaxy__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: filter var(--t-base) var(--ease);
+}
+
+.galaxy__markers {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Tıklanabilir nesneler ---------- */
+.marker {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  transform: scale(1);
+  transition: transform var(--t-base) var(--ease),
+              filter var(--t-base) var(--ease),
+              opacity var(--t-base) var(--ease);
+}
+
+.marker__inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Galaksi dönerken yazıların ve noktaların dik kalması için ters yönde döner */
+  animation: galaxy-unspin var(--galaxy-spin) linear infinite;
+}
+
+.marker__core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgba(143, 168, 255, 0.9);
+  transition: box-shadow var(--t-base) var(--ease);
+}
+
+.marker__ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(143, 168, 255, 0.6);
+  animation: marker-pulse 3s var(--ease) infinite;
+}
+
+@keyframes marker-pulse {
+  0%   { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.marker__label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  background: rgba(7, 11, 31, 0.88);
+  border: 1px solid var(--border);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.marker:hover .marker__label,
+.marker:focus-visible .marker__label {
+  opacity: 1;
+}
+
+.marker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Seçili nesne: %5 büyür, halka sabitlenir */
+.marker.is-selected {
+  transform: scale(var(--select-scale));
+  z-index: 3;
+}
+
+.marker.is-selected .marker__core {
+  box-shadow: 0 0 18px 6px rgba(143, 168, 255, 1);
+}
+
+.marker.is-selected .marker__ring {
+  animation: none;
+  transform: scale(1.25);
+  opacity: 1;
+  border-color: #ffffff;
+}
+
+/* ---------- Arka plan bulanıklığı ---------- */
+#starfield {
+  transition: filter var(--t-base) var(--ease);
+}
+
+body.focus-mode #starfield {
+  filter: blur(2px);
+}
+
+#galaxy-stage.has-selection .galaxy__canvas {
+  filter: blur(4px) brightness(0.75);
+}
+
+#galaxy-stage.has-selection .marker:not(.is-selected) {
+  filter: blur(2px);
+  opacity: 0.5;
+}
+
+/* Bir nesne seçiliyken veya üzerine gelinirken galaksi durur */
+#galaxy-stage.has-selection .galaxy__rotor,
+#galaxy-stage.has-selection .marker__inner,
+#galaxy-stage .galaxy:has(.marker:hover) .galaxy__rotor,
+#galaxy-stage .galaxy:has(.marker:hover) .marker__inner {
+  animation-play-state: paused;
+}
+
+/* ---------- Bilgi balonu ---------- */
+.bubble {
+  position: absolute;
+  z-index: 5;
+  width: 320px;
+  max-width: calc(100% - 2rem);
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: rgba(10, 14, 36, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+              0 0 40px rgba(143, 168, 255, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity var(--t-base) var(--ease),
+              transform var(--t-base) var(--ease),
+              visibility var(--t-base) var(--ease);
+}
+
+.bubble.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.bubble__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: color var(--t-fast) var(--ease),
+              background var(--t-fast) var(--ease);
+}
+
+.bubble__close:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.bubble__close:focus-visible,
+.bubble__more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bubble__category {
+  margin-right: 2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.bubble__title {
+  margin: 0.25rem 0 0.9rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.bubble__facts {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.bubble__facts dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bubble__facts dd {
+  margin-top: 0.1rem;
+  font-size: 0.92rem;
+}
+
+.bubble__text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.bubble__more {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  transition: background var(--t-fast) var(--ease);
+}
+
+.bubble__more:hover:not(:disabled) {
+  background: rgba(143, 168, 255, 0.28);
+}
+
+.bubble__more:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 700px) {
+  .marker {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+
+  /* Balon ekranın altına yerleşir */
+  .bubble {
+    left: 1rem !important;
+    right: 1rem !important;
+    top: auto !important;
+    bottom: 1rem;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* ---------- Hareket azaltma tercihi (yukarıdaki genel kuralı tamamlar) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .galaxy__rotor,
+  .marker__inner,
+  .marker__ring {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   AŞAMA 3A: Logo, ortada dil seçici, büyütülmüş galaksi
+   ============================================================ */
+:root {
+  --logo-bg: #fefefe; /* logo dosyasının kendi arka plan rengi */
+}
+
+/* ---------- Üst çubuk: sol logo | orta dil | sağ boş alan ---------- */
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--logo-bg);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  transition: box-shadow var(--t-fast) var(--ease);
+}
+
+.brand:hover {
+  box-shadow: 0 2px 18px rgba(143, 168, 255, 0.35);
+}
+
+.brand__logo {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+
+.brand__logo--symbol {
+  display: none;
+}
+
+.topbar__end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------- Dil seçici ---------- */
+.lang {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 14, 36, 0.72);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.lang__btn {
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  transition: color var(--t-fast) var(--ease),
+              background var(--t-fast) var(--ease);
+}
+
+.lang__btn:hover {
+  color: var(--text);
+}
+
+.lang__btn.is-active {
+  color: #ffffff;
+  background: rgba(143, 168, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(143, 168, 255, 0.5);
+}
+
+.lang__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Büyütülmüş galaksi ---------- */
+/* Yükseklik temel alınır, %12 büyütülür. Genişlik ekranı aşmaz. */
+.galaxy {
+  width: min(100vw, calc((100vh - var(--topbar-height)) * 1.12));
+  width: min(100vw, calc((100svh - var(--topbar-height)) * 1.12));
+}
+
+/* Galaksinin taşan en dış kısmı üstte ve altta yumuşakça sönsün, yatay kaydırma olmasın */
+#galaxy-stage {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 700px) {
+  /* Balon, alt kenardaki sönme alanının üstünde kalsın */
+  .bubble {
+    bottom: 2.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Küçük ekranda sadece logo sembolü görünür */
+  .brand {
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .brand__logo--full {
+    display: none;
+  }
+
+  .brand__logo--symbol {
+    display: block;
+    height: 38px;
+  }
+
+  .lang__btn {
+    min-width: 40px;
+    padding: 0.35rem 0.6rem;
+  }
+}
+/* ---------- Kaynak satırı ve uzun balonlar ---------- */
+.bubble {
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+}
+
+.bubble__sources {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bubble__sources a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+/* ---------- Site yapımcısı kutucuğu (sağ alt) ---------- */
+.credit {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 8;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: right;
+  background: rgba(10, 14, 36, 0.72);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.credit__label {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.credit__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.credit__mail {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.credit__mail:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.credit__mail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Telefonda tek satırlık küçük şerit olur (bilgi balonlarıyla çakışmasın) */
+@media (max-width: 700px) {
+  .credit {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+  }
+
+  .credit__label {
+    display: none;
+  }
+
+  .credit__name {
+    font-size: 0.72rem;
+  }
+}

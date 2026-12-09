@@ -1,0 +1,383 @@
+/* ============================================================
+   AŞAMA 3B: Güneş Sistemi görünümü + galaksi etiketi iyileştirmesi
+   Mevcut değişkenleri kullanır: --border, --accent, --text, --t-*, --ease
+   ============================================================ */
+
+/* ---------- Samanyolu: seçilen noktanın adı hep görünsün ---------- */
+.marker.is-selected .marker__label {
+  opacity: 1;
+}
+
+/* "Güneş Sistemi" seçiliyken etiketin altında çift tıklama ipucu */
+.marker__label[data-hint]::after {
+  content: attr(data-hint);
+  display: none;
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--accent);
+}
+
+.marker.is-selected .marker__label[data-hint]::after {
+  display: block;
+}
+
+/* Etiketler her zaman görünsün istenirse bu iki satırın başındaki yorumu kaldır:
+.marker__label { opacity: 1; }
+*/
+
+/* ---------- Güneş Sistemi sahnesi ---------- */
+#solar-stage {
+  overflow: hidden;
+}
+
+.solar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, calc(100svh - var(--topbar-height) - 16px));
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  container-type: inline-size; /* gezegen boyutları sahneye göre ölçeklenir (cqw) */
+}
+
+/* ---------- Güneş (çizim, fotoğraf değil) ---------- */
+.solar__sun {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9cqw;
+  height: 9cqw;
+  margin: -4.5cqw 0 0 -4.5cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #fff8dc 0%, #ffd66e 38%, #ff9f2f 78%, #e8741a 100%);
+  box-shadow: 0 0 3cqw 1cqw rgba(255, 170, 60, 0.55),
+              0 0 9cqw 3cqw rgba(255, 140, 40, 0.22);
+  transition: filter var(--t-base) var(--ease);
+}
+
+/* ---------- Yörüngeler ---------- */
+.orbit {
+  position: absolute;
+  width: var(--d);
+  aspect-ratio: 1 / 1;
+  left: calc(50% - var(--d) / 2);
+  top: calc(50% - var(--d) / 2);
+  border-radius: 50%;
+  border: 1px solid rgba(143, 168, 255, 0.16);
+  animation: solar-spin var(--period) linear infinite;
+  animation-delay: calc(var(--phase) * var(--period) * -1);
+  pointer-events: none; /* sadece gezegen düğmesi tıklanır */
+  transition: border-color var(--t-base) var(--ease);
+}
+
+@keyframes solar-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes solar-unspin {
+  to { transform: rotate(-360deg); }
+}
+
+/* ---------- Gezegen düğmesi (44px dokunma alanı) ---------- */
+.planet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  pointer-events: auto;
+  transition: filter var(--t-base) var(--ease),
+              opacity var(--t-base) var(--ease);
+}
+
+.planet__inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* Yörünge dönerken gezegen ve yazı dik kalsın */
+  animation: solar-unspin var(--period) linear infinite;
+  animation-delay: calc(var(--phase) * var(--period) * -1);
+}
+
+.planet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.planet__body {
+  position: relative;
+  display: block;
+  width: max(calc(var(--s) * 1cqw), 9px);
+  height: max(calc(var(--s) * 1cqw), 9px);
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.55),
+              0 0 10px rgba(255, 255, 255, 0.12);
+  transition: transform var(--t-base) var(--ease),
+              box-shadow var(--t-base) var(--ease);
+}
+
+.planet:hover .planet__body {
+  transform: scale(1.12);
+}
+
+/* ---------- Gezegen renkleri (çizim) ---------- */
+.planet__body[data-planet="mercury"] {
+  background: radial-gradient(circle at 35% 30%, #d6cfc7, #8c847b 60%, #4f4944);
+}
+
+.planet__body[data-planet="venus"] {
+  background: radial-gradient(circle at 35% 30%, #f6e0b0, #cf9f58 60%, #82602f);
+}
+
+.planet__body[data-planet="earth"] {
+  background:
+    radial-gradient(circle at 30% 40%, rgba(88, 170, 90, 0.9) 0 18%, transparent 20%),
+    radial-gradient(circle at 62% 62%, rgba(88, 170, 90, 0.85) 0 14%, transparent 16%),
+    radial-gradient(circle at 35% 30%, #86bbff, #2b66cf 58%, #12336a);
+}
+
+.planet__body[data-planet="mars"] {
+  background: radial-gradient(circle at 35% 30%, #eaa683, #b84a2b 60%, #5f2415);
+}
+
+.planet__body[data-planet="jupiter"] {
+  background: linear-gradient(180deg,
+    #d9b98f 0 14%, #b98b5e 14% 27%, #ead6b0 27% 44%,
+    #a8734b 44% 57%, #dfc59f 57% 77%, #b48a60 77% 100%);
+}
+
+.planet__body[data-planet="saturn"] {
+  background: linear-gradient(180deg,
+    #e7d3a0 0 22%, #cdb27a 22% 45%, #eadbb0 45% 68%, #c3a672 68% 100%);
+}
+
+/* Satürn'ün halkası */
+.planet__body[data-planet="saturn"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 230%;
+  height: 62%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border-radius: 50%;
+  border: 2px solid rgba(235, 215, 165, 0.75);
+  box-shadow: 0 0 0 2px rgba(235, 215, 165, 0.18);
+  pointer-events: none;
+}
+
+.planet__body[data-planet="uranus"] {
+  background: radial-gradient(circle at 35% 30%, #cdf2f2, #82cbd2 60%, #3f8991);
+}
+
+.planet__body[data-planet="neptune"] {
+  background: radial-gradient(circle at 35% 30%, #86a3ff, #3550d1 58%, #151f6e);
+}
+
+/* ---------- Etiket (üzerine gelince / seçilince) ---------- */
+.planet__label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  background: rgba(7, 11, 31, 0.88);
+  border: 1px solid var(--border);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.planet:hover .planet__label,
+.planet:focus-visible .planet__label,
+.planet.is-selected .planet__label {
+  opacity: 1;
+}
+
+/* ---------- Seçili gezegen ---------- */
+.planet.is-selected {
+  z-index: 3;
+}
+
+.planet.is-selected .planet__body {
+  transform: scale(1.15);
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.55),
+              0 0 0 2px #ffffff,
+              0 0 18px 4px rgba(143, 168, 255, 0.9);
+}
+
+.solar.has-selection .planet:not(.is-selected) {
+  filter: blur(2px);
+  opacity: 0.5;
+}
+
+.solar.has-selection .solar__sun {
+  filter: blur(3px) brightness(0.8);
+}
+
+/* Bir gezegen seçiliyken veya üzerine gelinirken hareket durur */
+.solar.has-selection .orbit,
+.solar.has-selection .planet__inner,
+.solar:has(.planet:hover) .orbit,
+.solar:has(.planet:hover) .planet__inner {
+  animation-play-state: paused;
+}
+
+/* ---------- Geri düğmesi ve ipucu ---------- */
+.solar__back {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 6;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: rgba(10, 14, 36, 0.72);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background var(--t-fast) var(--ease);
+}
+
+.solar__back:hover {
+  background: rgba(20, 28, 64, 0.82);
+}
+
+.solar__back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.solar__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: rgba(10, 14, 36, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Gezegen bilgi balonu (.bubble stilini kullanır) ---------- */
+.planet-bubble {
+  width: 340px;
+  max-height: calc(100% - 3rem);
+  overflow-y: auto;
+}
+
+.planet-bubble__facts {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 1rem;
+}
+
+.planet-bubble__note {
+  margin-bottom: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.planet-bubble__note[hidden] {
+  display: none;
+}
+
+.planet-bubble__source {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.planet-bubble__source-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.planet-bubble__source-name {
+  margin-top: 0.15rem;
+}
+
+.planet-bubble__link {
+  display: inline-block;
+  margin-top: 0.2rem;
+  color: var(--accent);
+  word-break: break-all;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.planet-bubble__link:hover {
+  color: #ffffff;
+}
+
+.planet-bubble__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.planet-bubble__accessed {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 700px) {
+  .planet-bubble {
+    max-height: 62%;
+    width: auto;
+  }
+
+  .solar__hint {
+    display: none;
+  }
+}
+
+/* ---------- Hareket azaltma tercihi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .planet__inner {
+    animation: none !important;
+  }
+
+  /* Hareket yokken gezegenler yine dağınık konumlarda dursun */
+  .orbit {
+    transform: rotate(calc(var(--phase) * 360deg));
+  }
+
+  .planet__inner {
+    transform: rotate(calc(var(--phase) * -360deg));
+  }
+}
+/* ---------- Güneş artık tıklanabilir ---------- */
+.solar__sun {
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.solar__sun:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.solar__sun.is-selected {
+  filter: brightness(1.25) saturate(1.2);
+}

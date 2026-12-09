@@ -1,0 +1,259 @@
+/* ============================================================
+   AŞAMA 3C: İstanbul hava durumu kutusu (sağ üst)
+   Mevcut değişkenleri kullanır: --border, --accent, --text, --t-*, --ease
+   ============================================================ */
+:root {
+  --weather-warn: #ffc27a;
+}
+
+.weather {
+  position: relative;
+}
+
+/* ---------- Kapalı hâl ---------- */
+.weather__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 4px 0.9rem 4px 4px;
+  border-radius: 999px;
+  background: rgba(10, 14, 36, 0.72);
+  border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease);
+}
+
+.weather__toggle:hover,
+.weather.is-open .weather__toggle {
+  background: rgba(20, 28, 64, 0.82);
+  border-color: rgba(143, 168, 255, 0.4);
+}
+
+.weather__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Logo ile aynı açık zemin; ikon dosyaları beyaz zeminlidir */
+.weather__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--logo-bg);
+}
+
+.weather__icon img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* Bulutlu/sisli gibi ikonu sağlanmamış durumlar: boş bir nokta */
+.weather__icon.is-empty {
+  background: rgba(143, 168, 255, 0.12);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.weather__temp {
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weather__cond {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather__stale-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--weather-warn);
+  box-shadow: 0 0 8px var(--weather-warn);
+}
+
+.weather__stale-dot[hidden] {
+  display: none;
+}
+
+.weather__chevron {
+  width: 7px;
+  height: 7px;
+  margin-left: 0.1rem;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--t-base) var(--ease);
+}
+
+.weather.is-open .weather__chevron {
+  transform: translateY(1px) rotate(225deg);
+}
+
+/* ---------- Genişlemiş hâl ---------- */
+.weather__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 290px;
+  max-width: calc(100vw - 2rem);
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(10, 14, 36, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+              0 0 40px rgba(143, 168, 255, 0.08);
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transition: opacity var(--t-base) var(--ease),
+              transform var(--t-base) var(--ease),
+              visibility var(--t-base) var(--ease);
+}
+
+.weather.is-open .weather__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.weather__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.weather__place {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.weather__badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--weather-warn);
+  border: 1px solid rgba(255, 194, 122, 0.5);
+  background: rgba(255, 194, 122, 0.1);
+}
+
+.weather__badge[hidden],
+.weather__note[hidden] {
+  display: none;
+}
+
+.weather__note {
+  margin-bottom: 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.weather__facts {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.weather__facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(143, 168, 255, 0.1);
+}
+
+.weather__facts > div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.weather__facts dt {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.weather__facts dd {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Hafif ikon hareketleri ---------- */
+.weather__icon[data-icon="sun"] img {
+  animation: weather-sun 6s ease-in-out infinite;
+}
+
+.weather__icon[data-icon="rain"] img {
+  animation: weather-drift 2.4s ease-in-out infinite;
+}
+
+.weather__icon[data-icon="snow"] img {
+  animation: weather-drift 3.6s ease-in-out infinite;
+}
+
+.weather__icon[data-icon="thunder"] img {
+  animation: weather-flash 4s ease-in-out infinite;
+}
+
+@keyframes weather-sun {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}
+
+@keyframes weather-drift {
+  0%, 100% { transform: translateY(-1px); }
+  50%      { transform: translateY(1.5px); }
+}
+
+@keyframes weather-flash {
+  0%, 82%, 100% { opacity: 1; }
+  86%           { opacity: 0.55; }
+  90%           { opacity: 1; }
+  94%           { opacity: 0.7; }
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 700px) {
+  .weather__cond {
+    display: none;
+  }
+
+  .weather__toggle {
+    padding-right: 0.7rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .weather__chevron {
+    display: none;
+  }
+}
+
+/* ---------- Hareket azaltma tercihi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .weather__icon img {
+    animation: none !important;
+  }
+}

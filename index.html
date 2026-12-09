@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmic Explorer</title>
+  <meta name="description" content="" data-i18n-content="meta.description">
+  <meta name="theme-color" content="#03040c">
+
+  <!-- Favicon ve ikonlar -->
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="assets/site.webmanifest">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/weather.css"> <!-- YENİ -->
+  <link rel="stylesheet" href="css/solar.css">
+</head>
+<body>
+
+  <!-- Arka plan: yıldız alanı (canvas) -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Üst çubuk: sol logo | orta dil seçici | sağ boş alan (hava durumu kutusuS için) -->
+  <header class="topbar">
+
+    <a class="brand" href="#galaxy" aria-label="Cosmic Explorer" data-i18n-aria-label="brand.label">
+      <img class="brand__logo brand__logo--full" src="assets/logo.png" alt="Cosmic Explorer">
+      <img class="brand__logo brand__logo--symbol" src="assets/logo-symbol.png" alt="" aria-hidden="true">
+    </a>
+
+    <div class="lang" role="group" aria-label="Dil seçimi" data-i18n-aria-label="lang.label">
+      <button class="lang__btn" type="button" data-lang="tr" title="Türkçe">TR</button>
+      <button class="lang__btn" type="button" data-lang="en" title="English">EN</button>
+      <button class="lang__btn" type="button" data-lang="es" title="Español">ES</button>
+    </div>
+
+    <div class="topbar__end" id="topbar-end">
+      <!-- Hava durumu kutusu js/weather.js tarafından buraya eklenir -->
+    </div>
+
+  </header>
+
+  <!-- Ana içerik -->
+  <main class="app">
+
+    <section id="view-galaxy" class="view is-active" aria-label="Samanyolu Galaksisi" data-i18n-aria-label="view.galaxy">
+      <div class="view__stage" id="galaxy-stage">
+
+        <div class="galaxy" id="galaxy">
+          <div class="galaxy__rotor">
+            <canvas id="galaxy-canvas" class="galaxy__canvas" aria-hidden="true"></canvas>
+            <div class="galaxy__markers" id="galaxy-markers"></div>
+          </div>
+        </div>
+
+        <!-- Bilgi balonu -->
+        <aside class="bubble" id="info-bubble" aria-hidden="true">
+          <button class="bubble__close" id="bubble-close" type="button"
+                  aria-label="Kapat" data-i18n-aria-label="bubble.close">&times;</button>
+          <p class="bubble__category" id="bubble-category"></p>
+          <h2 class="bubble__title" id="bubble-title"></h2>
+
+          <dl class="bubble__facts">
+            <div>
+              <dt data-i18n="bubble.size">Boyut</dt>
+              <dd id="bubble-size"></dd>
+            </div>
+            <div>
+              <dt data-i18n="bubble.distance">Dünya'ya uzaklık</dt>
+              <dd id="bubble-distance"></dd>
+            </div>
+          </dl>
+
+          <p class="bubble__text" id="bubble-text"></p>
+          <p class="bubble__sources" id="bubble-sources"></p>
+
+          <button class="bubble__more" id="bubble-more" type="button" disabled
+                  title="Bu özellik sonraki aşamada eklenecek"
+                  data-i18n="bubble.more" data-i18n-title="bubble.moreSoon">Detaylı bilgi</button>
+        </aside>
+
+      </div>
+    </section>
+
+        <section id="view-solar-system" class="view" aria-label="Güneş Sistemi" data-i18n-aria-label="view.solar">
+      <div class="view__stage" id="solar-stage">
+
+        <button class="solar__back" id="solar-back" type="button" data-i18n="solar.back">Galaksiye dön</button>
+
+        <div class="solar" id="solar">
+          <div class="solar__orbits" id="solar-orbits"></div>
+          <div class="solar__bodies" id="solar-bodies"></div>
+        </div>
+
+        <aside class="bubble" id="solar-bubble" aria-hidden="true">
+          <button class="bubble__close" id="solar-bubble-close" type="button"
+                  aria-label="Kapat" data-i18n-aria-label="bubble.close">&times;</button>
+          <p class="bubble__category" id="solar-category"></p>
+          <h2 class="bubble__title" id="solar-title"></h2>
+          <dl class="bubble__facts">
+            <div><dt data-i18n="solar.diameter">Çap</dt><dd id="solar-diameter"></dd></div>
+            <div><dt data-i18n="solar.distance">Güneş'e uzaklık</dt><dd id="solar-distance"></dd></div>
+            <div><dt data-i18n="solar.period">Dönem</dt><dd id="solar-period"></dd></div>
+          </dl>
+          <p class="bubble__text" id="solar-text"></p>
+          <p class="bubble__sources" id="solar-sources"></p>
+        </aside>
+
+      </div>
+    </section>
+  </main>
+  
+  <!-- Site yapımcısı kutucuğu (sağ alt) -->
+  <aside class="credit">
+    <span class="credit__label" data-i18n="credit.label">Site yapımcısı</span>
+    <strong class="credit__name">heyhey846</strong>
+    <a class="credit__mail" href="mailto:demirerazea1903@gmail.com">demirerazea1903@gmail.com</a>
+  </aside>
+
+    <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/solar-data.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/solar.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
